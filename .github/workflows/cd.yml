@@ -1,0 +1,40 @@
+name: Build Publish Deploy Skeleton
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build API image
+        run: docker build -f Dockerfile.api -t ghcr.io/orqestly/orqestly-api:${{ github.sha }} .
+      - name: Build Worker image
+        run: docker build -f Dockerfile.worker -t ghcr.io/orqestly/orqestly-worker:${{ github.sha }} .
+
+  publish-skeleton:
+    needs: build-images
+    runs-on: ubuntu-latest
+    if: ${{ false }}
+    steps:
+      - name: Placeholder publish gate
+        run: echo "Publish stage intentionally disabled until registry credentials are configured"
+
+  deploy-skeleton:
+    needs: publish-skeleton
+    runs-on: ubuntu-latest
+    if: ${{ false }}
+    steps:
+      - name: Placeholder deploy gate
+        run: echo "Deploy stage intentionally disabled until compose environment is wired"
+
+  post-deploy-verification:
+    needs: deploy-skeleton
+    runs-on: ubuntu-latest
+    if: ${{ false }}
+    steps:
+      - name: Health verification placeholder
+        run: echo "Run /health check, worker readiness check, and reference smoke test"

@@ -1,0 +1,42 @@
+services:
+  orqestly-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: orqestly-api
+    restart: unless-stopped
+    environment:
+      ORQESTLY_ENV: ${ORQESTLY_ENV:-local}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://orqestly:orqestly@infra-postgres:5432/orqestly}
+      REDIS_URL: ${REDIS_URL:-redis://infra-redis:6379/0}
+      JIRA_BASE_URL: ${JIRA_BASE_URL:-}
+      JIRA_PROJECT_KEY: ${JIRA_PROJECT_KEY:-}
+    ports:
+      - "8000:8000"
+    networks:
+      - orqestly-net
+      - edge-proxy
+
+  orqestly-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    container_name: orqestly-worker
+    restart: unless-stopped
+    environment:
+      ORQESTLY_ENV: ${ORQESTLY_ENV:-local}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://orqestly:orqestly@infra-postgres:5432/orqestly}
+      REDIS_URL: ${REDIS_URL:-redis://infra-redis:6379/0}
+      JIRA_BASE_URL: ${JIRA_BASE_URL:-}
+      JIRA_PROJECT_KEY: ${JIRA_PROJECT_KEY:-}
+    networks:
+      - orqestly-net
+
+networks:
+  orqestly-net:
+    name: orqestly-net
+  edge-proxy:
+    external: true
+    name: edge-proxy
